@@ -3,10 +3,10 @@
 * Extract data from original files	- Done
 
 ##Pre-processing steps:
-1. Ensure sample rate is 500 Hz - Done
-2. Add electrode montage file - Done
-3. Exclude channels around the ears/temples/missing EOG - Done
-4. Identify bad channels using [FASTER algorithm](http://www.sciencedirect.com/science/article/pii/S0165027010003894)?
+1. **Ensure sample rate is 500 Hz - Done**
+2. **Add electrode montage file - Done**
+3. **Exclude channels around the ears/temples/missing EOG - Done**
+4. **Identify bad channels using [FASTER algorithm](http://www.sciencedirect.com/science/article/pii/S0165027010003894)?**
   * This algorithm uses the correlation between channels, the variance of each channel, and the Hurst exponent to ID bad channels
   * 3 types of bad channels:
     * Missing channels
@@ -19,50 +19,44 @@
       * Particularly so when higher frequency signal removed
     * Broken Channels
       * Not sure how to ID these if they don't fall into either of the latter categories
-  * Filter beforehand? Seems to help
-        * Temporarily filter?
-        * Which pass-bands for filtering?
-            * Looking for low frequency drift so maybe just <40 lowpass?
-        * Is it able to detect broken channels
-            * Are they flat?
-            * Or is ref data subtracted?
-        * Missing channels (e.g. EOG chans: 125-128)
-            * Ref data subtracted from the missing channels
-            * Easy to identify - Very high correlation with one another
-5. Replace bad channels ID-ed in previous step
+  * Seems like filtering before running the algorithm helps with ID of bad channels
+    * Most of the noise is line noise
+    * Apply a notch filter or a ~40Hz low pass filter?
+    * Depending on the specifics of the later analysis it may be worth doing this temporarily
+5. **Replace bad channels ID-ed in previous step**
   * Spherical spline interpolation
-    * Save dataset
-    * Filter data?
-        * Passbands?
-        * Notch filter or cleanline?
-            * If cleanline then should it be referenced first? to average?
-        * Before interpolation?
-    * Epoch?
-        * Here or after artefact rejection?
-        * Length of epoch? Does this relate to frequency bands used in analysis?
-            * Generally yes, signals need to be decomposed into time/frequency signals and a min number of cycles/time is needed for different frequency bands
-            * Time for at least 3-4 cycles needed for this decomposition, lowest frequency is Theta, so 1s epochs fine (just)
-        * Range used in literature 1, 2, and 4 seconds…
-        * Also need to consider striking balance to minimise data lost during artefact rejection
-    * Artefact rejection?
-        * Specific criteria?
-            * Plus/Minus 100 uV?
-        * Automatic/semi-automatic?
-        * On continuous data or epoched data?
-        * Can any kind or artefact correction be used?
-            * ICA - Nope (Bell & Wolfe, 2008)
-            * Independent channel rejection (ICR; He et al., 2007)
-            * Artefact blocking (Mourand et al., 2007)
-    * Needs some kind of spatial filter to account for volume conduction
-        * Unless using a measure that is insensitive to volume conduction
-        * Laplacian?
-        * Beamforming? Is this applicable for DS groups (atypically shaped skull and structural brain differences)?
-        * Where to do this? earlier?
-    * Re-reference to average?
-        * Does it need to happen?
-        * Does this need to happen earlier?
+6. **Filter data** - Needs to be done but not sure of specifics yet
+  * Passbands?
+  * Notch filter or cleanline?
+    * If cleanline then should it be referenced first? to average?
+  * Before interpolation?
+7. **Epoch?**
+  * Here or after artefact rejection?
+  * Length of epoch? Does this relate to frequency bands used in analysis?
+    * Generally yes, signals need to be decomposed into time/frequency signals and a min number of cycles/time is needed for different frequency bands
+    * Time for at least 3-4 cycles needed for this decomposition, lowest frequency is Theta, so 1s epochs fine (just)
+    * Range used in literature 1, 2, and 4 seconds…
+    * Also need to consider striking balance to minimise data lost during artefact rejection
+8. **Artefact rejection?**
+  * Specific criteria?
+    * Plus/Minus 100 uV?
+  * Automatic/semi-automatic?
+  * On continuous data or epoched data?
+  * Can any kind of artefact correction be used?
+    * ICA - No (Berg & Byrd, 2008; [Fujioka et al, 2011](http://www.sciencedirect.com/science/article/pii/S1388245710004840))
+    * Independent channel rejection (ICR; [He et al., 2007](http://www.mitpressjournals.org/doi/abs/10.1162/jocn.2007.19.5.878))
+    * Artefact blocking (Mourand et al., 2007; [Fujioka et al, 2011](http://www.sciencedirect.com/science/article/pii/S1388245710004840))
+9. **Application of some kind of spatial filter to account for volume conduction**
+  * Unless using a measure that is insensitive to volume conduction
+  * Laplacian?
+  * Beamforming? Is this applicable for DS groups (atypically shaped skull and structural brain differences)?
+    * Where to do this? earlier?
+10. **Re-reference to average?**
+  * Does it need to happen?
+  * Does this need to happen earlier?
 
-* Resting state connectivity
+
+## Resting state processing options
     * Which particular approach?
         * Multivariate ve Bivariate?
             * Bivariate more common, but a bit limited
