@@ -11,11 +11,14 @@
   * 3 types of bad channels:
     * Missing channels
       * Will generally still be included in the recording
-    * Broken Channels
+      * Should be flat but reference signal subtracted online so will _'contain'_ that
+      * Think there may be a high correlation with one another (this is true of the EOG chans), so might be able to use this to ID other missing channels
     * Poor connections/Impedances
       * Generally will show big low frequency deviations in the signal
       * Relatively easily identified by one of the FASTER checks
       * Particularly so when higher frequency signal removed
+    * Broken Channels
+      * Not sure how to ID these if they don't fall into either of the latter categories
   * Filter beforehand? Seems to help
         * Temporarily filter?
         * Which pass-bands for filtering?
