@@ -1,17 +1,17 @@
 # Resting state EEG analyses
 
-* Extract data from original files	- Done
 
 ##Pre-processing steps:
+1. **Extract data from original files - Done**
 1. **Ensure sample rate is 500 Hz - Done**
 2. **Add electrode montage file - Done**
 3. **Exclude channels around the ears/temples/missing EOG - Done**
+  * Channel numbers: ...
 4. **Identify bad channels using [FASTER algorithm](http://www.sciencedirect.com/science/article/pii/S0165027010003894)?**
   * This algorithm uses the correlation between channels, the variance of each channel, and the Hurst exponent to ID bad channels
   * 3 types of bad channels:
     * Missing channels
-      * Will generally still be included in the recording
-      * Should be flat but reference signal subtracted online so will _'contain'_ that
+      * Should be flat but reference signal subtracted online so will _'contain'_ that signal
       * Think there may be a high correlation with one another (this is true of the EOG chans), so might be able to use this to ID other missing channels
     * Poor connections/Impedances
       * Generally will show big low frequency deviations in the signal
@@ -27,18 +27,21 @@
   * Spherical spline interpolation
 6. **Filter data** - Needs to be done but not sure of specifics yet
   * Passbands?
-  * Notch filter or cleanline?
+    * High pass at 0.5 Hz
+    * Lowpass depends on frequency bands being examined
+  * If low pass is greater than 50 Hz then apply notch filter or [cleanline](https://www.nitrc.org/projects/cleanline/)?
     * If cleanline then should it be referenced first? to average?
-  * Before interpolation?
+  * Before interpolation? Does it matter?
 7. **Epoch?**
   * Here or after artefact rejection?
   * Length of epoch? Does this relate to frequency bands used in analysis?
-    * Generally yes, signals need to be decomposed into time/frequency signals and a min number of cycles/time is needed for different frequency bands
-    * Time for at least 3-4 cycles needed for this decomposition, lowest frequency is Theta, so 1s epochs fine (just)
     * Range used in literature 1, 2, and 4 seconds…
+    * Generally yes, signals need to be decomposed into time/frequency signals and a min number of cycles/time is needed for different frequency bands
+    * Time for at least 3-4 cycles needed for this decomposition, lowest frequency is Theta, so 1 second epochs are fine (just)
     * Also need to consider striking balance to minimise data lost during artefact rejection
+      * Longer epochs = more chance of a epoch being rejected
 8. **Artefact rejection?**
-  * Specific criteria?
+  * What are the specific criteria?
     * Plus/Minus 100 uV?
   * Automatic/semi-automatic?
   * On continuous data or epoched data?
@@ -47,54 +50,63 @@
     * Independent channel rejection (ICR; [He et al., 2007](http://www.mitpressjournals.org/doi/abs/10.1162/jocn.2007.19.5.878))
     * Artefact blocking (Mourand et al., 2007; [Fujioka et al, 2011](http://www.sciencedirect.com/science/article/pii/S1388245710004840))
 9. **Application of some kind of spatial filter to account for volume conduction**
-  * Unless using a measure that is insensitive to volume conduction
+  * Unless using a measure that is insensitive to volume conduction - Unlikely for initial analysis
   * Laplacian?
-  * Beamforming? Is this applicable for DS groups (atypically shaped skull and structural brain differences)?
-    * Where to do this? earlier?
+  * Beamforming? - Is this applicable for DS groups (atypically shaped skull and structural brain differences)?
+  * Where to do this? earlier?
 10. **Re-reference to average?**
   * Does it need to happen?
   * Does this need to happen earlier?
 
 
-## Resting state processing options
-    * Which particular approach?
-        * Multivariate ve Bivariate?
-            * Bivariate more common, but a bit limited
-            * Multivariate would be better but could be difficult to interpret…
-            * Mass-Bivariate best for now: testing connectivity between each pair of electrodes individually
-        * Linear vs non-linear?
-            * Probably linear…
-            * Slightly easier to do and better established
-            * Not mutually exclusive measures
-        * Model-based vs data-driven?
-            * Depends on what this means…
-            * But if model-based needs hypothesis about what is happening or makes assumptions about structure, then probably data-driven approach more suitable...
-        * Time or Frequency?
-            * Probably frequency, but which frequency (see below)?
-        * Directed or Non-directed
-            * No a-priori hypothesis about direction, so probably best to look at non-directed initially
-        * Do these relate to each other?
-    * What are we going to look at?
-        * Frequency band?
-            * Delta (2-4 Hz)
-            * Theta (4-8 Hz)
-            * Alpha (8-12 Hz)
-            * Beta (15-30 Hz)
-            * Gamma? (30-80 Hz)
-                * Link to Alzheimer’s in mice so may be a good idea...
-        * Location?
-            * Hippocampal/temporal areas?
-        * Graph theory measures?
+***
 
-* Do we have specific hypotheses?
-    * Typical development of cortical networks
+## Resting state processing options
+
+To consider:
+
+1. **Which particular approach?**
+  * _Multivariate ve Bivariate?_
+    * Bivariate more common, but a bit limited
+    * Multivariate would be better but could be difficult to interpret…
+    * Mass-Bivariate best for now: testing connectivity between each pair of electrodes individually
+  * _Linear vs non-linear?_
+    * Probably linear…
+    * Slightly easier to do and better established
+    * Not mutually exclusive measures
+  * _Model-based vs data-driven?_
+    * Depends on what this means…
+    * But if model-based needs hypothesis about what is happening or makes assumptions about structure, then probably data-driven approach more suitable...
+  * _Time or Frequency?_
+    * Probably frequency, but which frequency (see below)?
+  * _Directed or Non-directed_
+    * No a-priori hypothesis about direction, so probably best to look at non-directed initially
+  * _Do these options relate to each other? If so, how?_
+2. **What are we going to look at?**
+  * Frequency band?
+    * Delta (2-4 Hz) - Seems to be used a lot but not sure why...
+    * Theta (4-8 Hz)
+    * Alpha (8-12 Hz)
+    * Beta (15-30 Hz)
+    * Gamma? (30-80 Hz)
+      * Link to Alzheimer’s in mice so may be a good idea...
+    * Location?
+      * Hippocampal/temporal areas?
+      * Whole brain comparisons?
+    * Graph theory measures?
+      * Measure of small world network connectivity?
+3. **Do we have specific hypotheses?**
+    * Development of cortical networks
+      * Development of longer range connections during childhood
+      * This development is delayed/impaired in DS?
     * Other Downs literature?
-        * Less connected than controls - Imai et al. (2014)
-            * NIRS
+        * Less connected than controls - [Imai et al. (2014)](http://www.sciencedirect.com/science/article/pii/S1053811913004278)
+            * Used NIRS
             * During sleep
             * Not sure about analysis…
-    * Indication from Alzheimers? 
+    * Indication from Alzheimers literature? 
     * Aims of the project?
+      * Risk/preventative factors involved in variability of Alzheimers onset in DS
 
 
 
