@@ -3,6 +3,7 @@ The goal of this wiki it to record current approaches and implementations for th
 
 **EEG analyses:**
 * [[Resting state analysis|Resting-state-EEG-analyses]]
+* [[Old-New analysis|Old-New-EEG-analysis]]
 
 **Eye-Tracking analyses**
 * Work in progress
