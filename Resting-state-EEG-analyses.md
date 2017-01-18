@@ -1,5 +1,16 @@
 # Resting state EEG analyses
 
+###Goals:
+* Comparison between DS and TD children
+* Relating RS measures to other outcome measures (e.g. mental age measures)
+* Cross sectional trajectory analysis (Depends on stability of measure)
+* Relating these measures to project specific measures
+
+###Questions:
+* Graph theoretical measures appropriate for looking at these? Are there better measures?
+* Which approach best for approaching these questions using graph theory (e.g. Phase based, Power based, etc)?
+* Robust to poorer data (e.g. Number of trials needed, etc)?
+
 
 ###Pre-processing steps:
 
